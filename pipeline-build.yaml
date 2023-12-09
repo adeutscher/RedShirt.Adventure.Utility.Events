@@ -1,0 +1,12 @@
+variables:
+  - template: constants.yaml
+  - template: version.yaml
+
+trigger: none
+name: $(Date:yyyyMMdd)$(Rev:.r)
+jobs:
+  - job: Build
+    pool:
+      name: $(pool)
+    steps:
+      - template: cicd-templates/build-template.yaml

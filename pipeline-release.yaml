@@ -1,0 +1,30 @@
+variables:
+  - template: constants.yaml
+  - template: version.yaml
+  - name: VersionCompiledRelease
+    value: '$(VersionMajor).$(VersionMinor).$(VersionPatch)'
+  - name: isMain
+    value: $[or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))]
+
+trigger: none
+name: $(Date:yyyyMMdd)$(Rev:.r)
+jobs:
+  - job: Build
+    pool:
+      name: $(pool)
+    continueOnError: false
+    condition: and(succeeded(), eq(variables.isMain, 'true'))
+    steps:
+      - template: cicd-templates/build-template.yaml
+      - task: DotNetCoreCLI@2
+        displayName: dotnet pack (Release)
+        inputs:
+          command: pack
+          searchPatternPack: $(BuildParameters.searchPatternPack)
+          versionEnvVar: VersionCompiledRelease
+          versioningScheme: byEnvVar
+      - task: NuGetCommand@2
+        displayName: NuGet push
+        inputs:
+          command: push
+          feedPublish: $(NuGetFeed)

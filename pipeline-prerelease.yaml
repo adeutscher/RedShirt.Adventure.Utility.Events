@@ -1,0 +1,33 @@
+variables:
+  - template: constants.yaml
+  - template: version.yaml
+  - name: VersionCompiledCI
+    value: '$(VersionMajor).$(VersionMinor).$(VersionPatch)-CI-$(Build.BuildId)'
+
+trigger:
+  branches:
+    include:
+      - refs/heads/develop
+  paths:
+    include:
+      - /src/*
+      - /version.yaml
+name: $(Date:yyyyMMdd)$(Rev:.r)
+jobs:
+  - job: Build
+    pool:
+      name: $(pool)
+    steps:
+      - template: cicd-templates/build-template.yaml
+      - task: DotNetCoreCLI@2
+        displayName: dotnet pack (CI)
+        inputs:
+          command: pack
+          searchPatternPack: $(BuildParameters.searchPatternPack)
+          versionEnvVar: VersionCompiledCI
+          versioningScheme: byEnvVar
+      - task: NuGetCommand@2
+        displayName: NuGet push
+        inputs:
+          command: push
+          feedPublish: $(NuGetFeed)

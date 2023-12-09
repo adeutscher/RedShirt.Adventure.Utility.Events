@@ -1,0 +1,7 @@
+variables:
+  - name: BuildParameters.RestoreBuildProjects
+    value: src/RedShirt.Adventure.Utility.Events/RedShirt.Adventure.Utility.Events.csproj
+  - name: BuildParameters.searchPatternPack
+    value: src/RedShirt.Adventure.Utility.Events/RedShirt.Adventure.Utility.Events.csproj
+  - name: BuildParameters.TestProjects
+    value: '**/*[Tt]ests/*.csproj'

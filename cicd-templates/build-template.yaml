@@ -1,0 +1,27 @@
+steps:
+  - task: DotNetCoreCLI@2
+    displayName: Restore
+    inputs:
+      command: restore
+      feedRestore: $(NuGetFeed)
+      projects: '**/*.csproj'
+
+  - task: DotNetCoreCLI@2
+    displayName: Build
+    inputs:
+      arguments: --configuration $(BuildConfiguration)
+      projects: $(BuildParameters.RestoreBuildProjects)
+
+  - task: DotNetCoreCLI@2
+    displayName: Test
+    condition: succeededOrFailed()
+    inputs:
+      command: test
+      projects: $(BuildParameters.TestProjects)
+      arguments: '--configuration $(BuildConfiguration) --collect:"XPlat Code Coverage"'
+
+  - task: PublishCodeCoverageResults@2
+    displayName: Publish code coverage
+    condition: always()
+    inputs:
+      summaryFileLocation: $(Agent.TempDirectory)/**/coverage.cobertura.xml

@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.32901.82
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{AAFBABAB-4D36-4B97-A7EC-11CE45244F38}"
+	ProjectSection(SolutionItems) = preProject
+		constants.yaml = constants.yaml
+		pipeline-build.yaml = pipeline-build.yaml
+		pipeline-prerelease.yaml = pipeline-prerelease.yaml
+		pipeline-release.yaml = pipeline-release.yaml
+		README.md = README.md
+		version.yaml = version.yaml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5C6A88AA-D284-4AE6-AB5B-BC45C7215FF5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{FE526276-19BA-47E5-A08D-B8D9309CA4D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RedShirt.Adventure.Utility.Events", "src\RedShirt.Adventure.Utility.Events\RedShirt.Adventure.Utility.Events.csproj", "{A38B183B-6241-4AD2-A58E-1F76AA9FEE85}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RedShirt.Adventure.Utility.Events.UnitTests", "test\RedShirt.Adventure.Utility.Events.UnitTests\RedShirt.Adventure.Utility.Events.UnitTests.csproj", "{DBF4CD2A-A46F-4756-BC45-6931CBC39D49}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cicd-templates", "cicd-templates", "{EB9448FE-D023-491C-AC45-C9034940D158}"
+	ProjectSection(SolutionItems) = preProject
+		cicd-templates\build-template.yaml = cicd-templates\build-template.yaml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A38B183B-6241-4AD2-A58E-1F76AA9FEE85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A38B183B-6241-4AD2-A58E-1F76AA9FEE85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A38B183B-6241-4AD2-A58E-1F76AA9FEE85}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A38B183B-6241-4AD2-A58E-1F76AA9FEE85}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBF4CD2A-A46F-4756-BC45-6931CBC39D49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBF4CD2A-A46F-4756-BC45-6931CBC39D49}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBF4CD2A-A46F-4756-BC45-6931CBC39D49}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBF4CD2A-A46F-4756-BC45-6931CBC39D49}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A38B183B-6241-4AD2-A58E-1F76AA9FEE85} = {5C6A88AA-D284-4AE6-AB5B-BC45C7215FF5}
+		{DBF4CD2A-A46F-4756-BC45-6931CBC39D49} = {FE526276-19BA-47E5-A08D-B8D9309CA4D2}
+		{EB9448FE-D023-491C-AC45-C9034940D158} = {AAFBABAB-4D36-4B97-A7EC-11CE45244F38}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5FEF7645-D585-42BC-A885-412B43FA40E4}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <AssemblyName>RedShirt.Adventure.Utility.Events</AssemblyName>
+        <Company>Red Shirt Games</Company>
+        <AssemblyVersion>0.0.0.0</AssemblyVersion>
+        <FileVersion>0.0.0.0</FileVersion>
+        <RootNamespace>RedShirt.Adventure.Utility.Events</RootNamespace>
+        <IsTestProject>false</IsTestProject>
+        <LangVersion>12</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <PropertyGroup>
+        <PackageId>RedShirt.Adventure.Utility.Events</PackageId>
+        <Version>0.0.0.0</Version>
+        <Authors>Red Shirt Games</Authors>
+        <Description>RedShirt.Adventure.Utility.Events Library</Description>
+        <IsPackable>true</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="RedShirt.Adventure.Utility.Events.Abstractions" Version="1.0.1" />
+    </ItemGroup>
+</Project>
