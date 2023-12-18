@@ -18,6 +18,7 @@
         <IsPackable>true</IsPackable>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="RedShirt.Adventure.Utility.Events.Abstractions" Version="1.0.1" />
+        <PackageReference Include="RedShirt.Adventure.Utility.DependencyInjection.Abstractions" Version="1.0.2"/>
+        <PackageReference Include="RedShirt.Adventure.Utility.Events.Abstractions" Version="2.0.0"/>
     </ItemGroup>
 </Project>

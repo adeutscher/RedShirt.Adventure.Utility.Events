@@ -5,17 +5,17 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("RedShirt.Adventure.Utility.Events.Models")]
 
-namespace RedShirt.Adventure.Utility.Events.Models;
+namespace RedShirt.Adventure.Utility.Events.General.Models;
 
-internal sealed class EventSubscription<TBase> : IEventSubscription<TBase> where TBase : class
+internal sealed class EventSubscription<TBase> : IEventSubscription<TBase>
 {
-    private readonly IUnsubscribable<TBase> _bus;
+    private readonly ISubscribable<TBase> _bus;
     public object BusObjectReference => _bus;
 
     public Type Type { get; }
     public ulong Id { get; }
 
-    internal EventSubscription(IUnsubscribable<TBase> bus, Type type, ulong id)
+    internal EventSubscription(ISubscribable<TBase> bus, Type type, ulong id)
     {
         _bus = bus;
         Id = id;

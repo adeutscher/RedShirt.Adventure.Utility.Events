@@ -1,6 +1,6 @@
 # RedShirt.Adventure.Utility.Events
 
-# CI/CD Pipelines
+## CI/CD Pipelines
 
 This project contains the following CI/CD templates:
 
