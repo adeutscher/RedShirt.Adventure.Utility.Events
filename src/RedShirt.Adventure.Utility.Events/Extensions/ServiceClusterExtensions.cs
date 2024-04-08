@@ -1,10 +1,10 @@
 using RedShirt.Adventure.Utility.DependencyInjection.Abstractions;
-using RedShirt.Adventure.Utility.Events.Abstractions.Busses.Async;
-using RedShirt.Adventure.Utility.Events.Abstractions.Busses.NonAsync;
 using RedShirt.Adventure.Utility.Events.Abstractions.General;
 using RedShirt.Adventure.Utility.Events.Busses.Async;
 using RedShirt.Adventure.Utility.Events.Busses.Central;
 using RedShirt.Adventure.Utility.Events.Busses.NonAsync;
+using RedShirt.Adventure.Utility.Events.Busses.NonAsync.Class;
+using RedShirt.Adventure.Utility.Events.Busses.NonAsync.Struct;
 using RedShirt.Adventure.Utility.Events.General;
 
 namespace RedShirt.Adventure.Utility.Events.Extensions;
@@ -15,8 +15,9 @@ public static class ServiceClusterExtensions
     {
         return serviceCluster
             .AddSingleton<ICentralClassEventBus<TBase>, CentralClassEventBus<TBase>>()
-            .AddSingleton<IAsyncDeferredEventRepository<TBase>, AsyncDeferredEventRepository<TBase>>()
-            .AddSingleton<IDeferredEventRepository<TBase>, DeferredEventRepository<TBase>>();
+            .AddSingleton<IInlineBranchClassEventBus<TBase>, InlineClassEventBus<TBase>>()
+            .AddSingleton<IAsyncDeferredBranchEventRepository<TBase>, AsyncDeferredEventRepository<TBase>>()
+            .AddSingleton<IDeferredBranchEventRepository<TBase>, DeferredEventRepository<TBase>>();
     }
 
     public static IServiceCluster ConfigureCentralClassEventBus<TBase, TErrorHandler>(
@@ -32,8 +33,9 @@ public static class ServiceClusterExtensions
     {
         return serviceCluster
             .AddSingleton<ICentralStructEventBus<TBase>, CentralStructEventBus<TBase>>()
-            .AddSingleton<IAsyncDeferredEventRepository<TBase>, AsyncDeferredEventRepository<TBase>>()
-            .AddSingleton<IDeferredEventRepository<TBase>, DeferredEventRepository<TBase>>();
+            .AddSingleton<IInlineBranchStructEventBus<TBase>, InlineStructEventBus<TBase>>()
+            .AddSingleton<IAsyncDeferredBranchEventRepository<TBase>, AsyncDeferredEventRepository<TBase>>()
+            .AddSingleton<IDeferredBranchEventRepository<TBase>, DeferredEventRepository<TBase>>();
     }
 
     public static IServiceCluster ConfigureCentralStructEventBus<TBase, TErrorHandler>(

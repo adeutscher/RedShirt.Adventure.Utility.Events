@@ -1,7 +1,6 @@
-using RedShirt.Adventure.Utility.Events.Abstractions.Busses.Async;
-using RedShirt.Adventure.Utility.Events.Abstractions.Busses.NonAsync;
 using RedShirt.Adventure.Utility.Events.Abstractions.General.Models;
 using RedShirt.Adventure.Utility.Events.Busses.Central;
+using System;
 using System.Threading.Tasks;
 
 namespace RedShirt.Adventure.Utility.Events.UnitTests.Tests.Busses.Central;
@@ -13,10 +12,11 @@ public class CentralStructEventBusTests
     [InlineData(2)]
     public void Test_Publish(int value)
     {
-        var background = new Mock<IAsyncDeferredEventRepository<IFoo>>();
-        var foreground = new Mock<IDeferredEventRepository<IFoo>>();
+        var background = new Mock<IAsyncDeferredBranchEventRepository<IFoo>>();
+        var foreground = new Mock<IDeferredBranchEventRepository<IFoo>>();
+        var immediate = new Mock<IInlineBranchStructEventBus<IFoo>>();
 
-        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object);
+        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object, immediate.Object);
         bus.Publish(new FooInheritor {A = value});
 
         background.Verify(b => b.Enqueue(It.IsAny<IFoo>()), Times.Once);
@@ -56,15 +56,26 @@ public class CentralStructEventBusTests
         };
         var response = new Mock<IEventSubscription<IFoo>>(MockBehavior.Strict);
 
-        var background = new Mock<IAsyncDeferredEventRepository<IFoo>>(MockBehavior.Strict);
-        var foreground = new Mock<IDeferredEventRepository<IFoo>>(MockBehavior.Strict);
+        var background = new Mock<IAsyncDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
+        var foreground = new Mock<IDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
+        var immediate = new Mock<IInlineBranchStructEventBus<IFoo>>();
+
+        foreground
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
+        immediate
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
 
         EventBusSubscriptionRequest<IFoo> storedRequest = null;
+        background
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
         background.Setup(b => b.SubmitSubscriptionRequest(request))
             .Callback((EventBusSubscriptionRequest<IFoo> r) => { storedRequest = r; })
             .Returns(response.Object);
 
-        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object);
+        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object, immediate.Object);
 
         var subscription = bus.SubmitBackgroundSubscriptionRequest(request);
         Assert.Same(response.Object, subscription);
@@ -117,15 +128,27 @@ public class CentralStructEventBusTests
         };
         var response = new Mock<IEventSubscription<IFoo>>(MockBehavior.Strict);
 
-        var background = new Mock<IAsyncDeferredEventRepository<IFoo>>(MockBehavior.Strict);
-        var foreground = new Mock<IDeferredEventRepository<IFoo>>(MockBehavior.Strict);
+        var background = new Mock<IAsyncDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
+        var foreground = new Mock<IDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
+        var immediate = new Mock<IInlineBranchStructEventBus<IFoo>>(MockBehavior.Strict);
+
+        background
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
 
         EventBusSubscriptionRequest<IFoo> storedRequest = null;
         foreground.Setup(b => b.SubmitSubscriptionRequest(request))
             .Callback((EventBusSubscriptionRequest<IFoo> r) => { storedRequest = r; })
             .Returns(response.Object);
+        foreground
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
 
-        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object);
+        immediate
+            .Setup(b => b.HasSubscriptions(It.IsAny<Type>()))
+            .Returns(true);
+
+        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object, immediate.Object);
 
         var subscription = bus.SubmitForegroundSubscriptionRequest(request);
         Assert.Same(response.Object, subscription);
@@ -151,28 +174,34 @@ public class CentralStructEventBusTests
     }
 
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, true)]
-    [InlineData(false, true, true)]
-    [InlineData(false, false, false)]
-    public void Test_Unsubscribe(bool backgroundResponse, bool foregroundResponse, bool expectedResponse)
+    [InlineData(true, true, false, true)]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, true, false, true)]
+    [InlineData(false, false, true, true)]
+    [InlineData(false, false, false, false)]
+    public void Test_Unsubscribe(bool backgroundResponse, bool foregroundResponse, bool immediateResponse,
+        bool expectedResponse)
     {
         var subscription = new Mock<IEventSubscription<IFoo>>(MockBehavior.Strict);
 
-        var background = new Mock<IAsyncDeferredEventRepository<IFoo>>(MockBehavior.Strict);
+        var background = new Mock<IAsyncDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
         background.Setup(b => b.Unsubscribe(subscription.Object))
             .Returns(backgroundResponse);
-        var foreground = new Mock<IDeferredEventRepository<IFoo>>(MockBehavior.Strict);
+        var foreground = new Mock<IDeferredBranchEventRepository<IFoo>>(MockBehavior.Strict);
         foreground.Setup(b => b.Unsubscribe(subscription.Object))
             .Returns(foregroundResponse);
+        var immediate = new Mock<IInlineBranchStructEventBus<IFoo>>(MockBehavior.Strict);
+        immediate.Setup(b => b.Unsubscribe(subscription.Object))
+            .Returns(immediateResponse);
 
-        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object);
+        var bus = new CentralStructEventBus<IFoo>(background.Object, foreground.Object, immediate.Object);
 
         var returned = bus.Unsubscribe(subscription.Object);
         Assert.Equal(expectedResponse, returned);
 
         background.Verify(b => b.Unsubscribe(It.IsAny<IEventSubscription<IFoo>>()), Times.Once);
         foreground.Verify(b => b.Unsubscribe(It.IsAny<IEventSubscription<IFoo>>()), Times.Once);
+        immediate.Verify(b => b.Unsubscribe(It.IsAny<IEventSubscription<IFoo>>()), Times.Once);
     }
 
     // ReSharper disable once MemberCanBePrivate.Global

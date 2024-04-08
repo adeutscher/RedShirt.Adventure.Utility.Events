@@ -1,6 +1,6 @@
-using RedShirt.Adventure.Utility.Events.Abstractions.Busses.NonAsync;
 using RedShirt.Adventure.Utility.Events.Abstractions.General;
 using RedShirt.Adventure.Utility.Events.Abstractions.General.Models;
+using RedShirt.Adventure.Utility.Events.Busses.Central;
 using RedShirt.Adventure.Utility.Events.General;
 using System;
 using System.Collections.Concurrent;
@@ -12,7 +12,7 @@ namespace RedShirt.Adventure.Utility.Events.Busses.NonAsync;
 
 public class DeferredEventRepository<TBase>(IServiceProvider serviceProvider, IEventBusErrorHandler errorHandler) :
     BaseSubscribable<TBase>,
-    IDeferredEventRepository<TBase>
+    IDeferredBranchEventRepository<TBase>
 {
     private readonly SemaphoreSlim _messagesAvailable = new(0);
     private readonly ConcurrentQueue<TBase> _queue = new();
@@ -21,119 +21,58 @@ public class DeferredEventRepository<TBase>(IServiceProvider serviceProvider, IE
     {
         var eventType = @event.GetType();
 
-        #region Send event to subscriptions to direct type
-
-        if (SubscriptionDictionaries.TryGetValue(eventType, out var typeSubscribers))
+        if (!CacheSubscriptions.TryGetValue(eventType, out var subscriptions))
         {
-            // Direct subscriptions found
+            subscriptions = GetSubscriptions(eventType).ToList();
+            CacheSubscriptions[eventType] = subscriptions;
+        }
 
-            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var subscription in typeSubscribers.Values)
+        foreach (var subscription in subscriptions)
+        {
+            #region Handle subscription
+
+            var handlerType = typeof(IEventHandler<>).MakeGenericType(subscription.SubjectType);
+
+            if (subscription.Callback is not null)
             {
-                if (subscription.Callback is not null)
-                {
-                    var callbackMethod = subscription.Callback.GetType().GetMethod(nameof(Action<TBase>.Invoke),
-                        new[] {@event.GetType()});
-                    try
-                    {
-                        callbackMethod?.Invoke(subscription.Callback, new object[] {@event});
-                    }
-                    catch (Exception e)
-                    {
-                        errorHandler.Handle(@event.GetType(), e);
-                    }
-
-                    continue;
-                }
-
-                var handler = subscription.Handler;
-                if (subscription.Handler is null)
-                {
-                    var handlerType = typeof(IEventHandler<>).MakeGenericType(eventType);
-
-                    handler = serviceProvider.GetService(handlerType);
-                    if (handler is null)
-                    {
-                        throw new InvalidOperationException(
-                            $"Provider did not have a definition for {handlerType}");
-                    }
-                }
-
-                // The generic type we select doesn't matter.
-                // Just wanted to avoid hardcoding an "OnEvent" string that an IDE rename might not pick up on.
-                var method = handler.GetType().GetMethod(nameof(IEventHandler<ISubscribable<TBase>>.OnEvent),
-                    new[] {eventType});
+                var callbackMethod = subscription.Callback.GetType().GetMethod(nameof(Action<TBase>.Invoke),
+                    [subscription.SubjectType]);
                 try
                 {
-                    method?.Invoke(handler, new object[] {@event});
+                    callbackMethod?.Invoke(subscription.Callback, [@event]);
                 }
                 catch (Exception e)
                 {
                     errorHandler.Handle(@event.GetType(), e);
                 }
+
+                continue;
             }
-        }
 
-        #endregion
+            var handler = subscription.Handler ?? serviceProvider.GetService(handlerType);
 
-        #region Send event to subscriptions to ancestor types
-
-        var ancestorSubscriptions =
-            SubscriptionDictionaries
-                .Where(kvp =>
-                    kvp.Key != eventType
-                    && kvp.Key.IsAssignableFrom(eventType)
-                );
-
-        foreach (var subscriptionList in ancestorSubscriptions)
-        {
-            // Create once in case we need to use dependency injection
-            var handlerType = typeof(IEventHandler<>).MakeGenericType(subscriptionList.Key);
-
-            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-            foreach (var subscription in subscriptionList.Value.Values)
+            if (handler is null)
             {
-                if (subscription.Callback is not null)
-                {
-                    var callbackMethod = subscription.Callback.GetType().GetMethod(nameof(Action<TBase>.Invoke),
-                        new[] {subscriptionList.Key});
-                    try
-                    {
-                        callbackMethod?.Invoke(subscription.Callback, new object[] {@event});
-                    }
-                    catch (Exception e)
-                    {
-                        errorHandler.Handle(@event.GetType(), e);
-                    }
-
-                    continue;
-                }
-
-                var handler = subscription.Handler ?? serviceProvider.GetService(handlerType);
-
-                if (handler is null)
-                {
-                    // still null
-                    throw new InvalidOperationException(
-                        $"Provider did not have a definition for {handlerType}");
-                }
-
-                // The generic type we select doesn't matter.
-                // Just wanted to avoid hard-coding an "OnEvent" string that an IDE rename might not pick up on.
-                var method = handler.GetType().GetMethod(nameof(IEventHandler<ISubscribable<TBase>>.OnEvent),
-                    new[] {subscriptionList.Key});
-                try
-                {
-                    method?.Invoke(handler, new object[] {@event});
-                }
-                catch (Exception e)
-                {
-                    errorHandler.Handle(@event.GetType(), e);
-                }
+                // still null
+                throw new InvalidOperationException(
+                    $"Provider did not have a definition for {handlerType}");
             }
-        }
 
-        #endregion
+            // The generic type we select doesn't matter.
+            // Just wanted to avoid hardcoding an "OnEvent" string that an IDE rename might not pick up on.
+            var method = handler.GetType().GetMethod(nameof(IEventHandler<ISubscribable<TBase>>.OnEvent),
+                [subscription.SubjectType]);
+            try
+            {
+                method?.Invoke(handler, [@event]);
+            }
+            catch (Exception e)
+            {
+                errorHandler.Handle(@event.GetType(), e);
+            }
+
+            #endregion
+        }
     }
 
     public void Enqueue(TBase @event)

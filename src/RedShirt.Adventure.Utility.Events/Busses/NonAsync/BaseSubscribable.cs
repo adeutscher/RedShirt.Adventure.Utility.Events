@@ -1,18 +1,34 @@
 #nullable enable
-using RedShirt.Adventure.Utility.Events.Abstractions.General;
 using RedShirt.Adventure.Utility.Events.Abstractions.General.Models;
+using RedShirt.Adventure.Utility.Events.Busses.Central;
 using RedShirt.Adventure.Utility.Events.General.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RedShirt.Adventure.Utility.Events.Busses.NonAsync;
 
-public abstract class BaseSubscribable<TBase> : ISubscribable<TBase>
+public abstract class BaseSubscribable<TBase> : IBranchSubscribable<TBase>
 {
+    private readonly Dictionary<Type, bool> CacheHasSubscriptions = new();
+    internal readonly Dictionary<Type, List<StorageValue>> CacheSubscriptions = new();
+
     protected internal readonly Dictionary<Type, SortedDictionary<ulong, StorageValue>>
         SubscriptionDictionaries = new();
 
     protected internal readonly Dictionary<Type, TypeState> TypeStates = new();
+
+    public bool HasSubscriptions(Type type)
+    {
+        if (CacheHasSubscriptions.TryGetValue(type, out var hasSubscriptions))
+        {
+            return hasSubscriptions;
+        }
+
+        var response = GetSubscriptions(type).Any();
+        CacheHasSubscriptions[type] = response;
+        return response;
+    }
 
     public IEventSubscription<TBase> SubmitSubscriptionRequest<TEvent>(
         EventBusSubscriptionRequest<TEvent> request)
@@ -52,6 +68,8 @@ public abstract class BaseSubscribable<TBase> : ISubscribable<TBase>
         }
 
         var type = typeof(TEvent);
+        FlushCachesForType(type);
+
         if (!SubscriptionDictionaries.TryGetValue(type, out var typeSubscribers))
         {
             typeSubscribers = SubscriptionDictionaries[type] = new SortedDictionary<ulong, StorageValue>();
@@ -60,6 +78,7 @@ public abstract class BaseSubscribable<TBase> : ISubscribable<TBase>
         var storageValue = new StorageValue
         {
             Callback = request.Callback,
+            SubjectType = type,
             Handler = handler
         };
 
@@ -97,7 +116,53 @@ public abstract class BaseSubscribable<TBase> : ISubscribable<TBase>
             SubscriptionDictionaries.Remove(subscriptionCast.Type);
         }
 
+        if (result)
+        {
+            FlushCachesForType(subscriptionCast.Type);
+        }
+
         return result;
+    }
+
+    protected void FlushCachesForType(Type type)
+    {
+        var kvpItemsHasSubscriptions = CacheHasSubscriptions
+            .Where(kvp => type.IsAssignableFrom(kvp.Key))
+            .ToList();
+        foreach (var kvp in kvpItemsHasSubscriptions)
+        {
+            CacheHasSubscriptions.Remove(kvp.Key);
+        }
+
+        var kvpItemsSubscriptions = CacheSubscriptions
+            .Where(kvp => type.IsAssignableFrom(kvp.Key))
+            .ToList();
+        foreach (var kvp in kvpItemsSubscriptions)
+        {
+            CacheSubscriptions.Remove(kvp.Key);
+        }
+    }
+
+    internal IEnumerable<StorageValue> GetSubscriptions(Type type)
+    {
+        #region Get all subscriptions
+
+        var ancestorSubscriptions =
+            SubscriptionDictionaries
+                .Where(kvp =>
+                    kvp.Key.IsAssignableFrom(type)
+                );
+
+        foreach (var subscriptionList in ancestorSubscriptions)
+        {
+            // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
+            foreach (var subscription in subscriptionList.Value.Values)
+            {
+                yield return subscription;
+            }
+        }
+
+        #endregion // Get all subscriptions
     }
 
     protected internal class TypeState
@@ -108,6 +173,7 @@ public abstract class BaseSubscribable<TBase> : ISubscribable<TBase>
     protected internal class StorageValue
     {
         public object? Callback { get; set; }
+        public Type? SubjectType { get; set; }
         public object? Handler { get; set; }
     }
 }
