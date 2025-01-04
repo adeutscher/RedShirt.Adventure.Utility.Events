@@ -1,7 +1,7 @@
 variables:
   - name: VersionMajor
-    value: 2
+    value: 3
   - name: VersionMinor
-    value: 1
+    value: 0
   - name: VersionPatch
     value: 0

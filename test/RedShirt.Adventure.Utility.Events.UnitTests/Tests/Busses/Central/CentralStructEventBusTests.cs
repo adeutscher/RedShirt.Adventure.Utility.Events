@@ -35,8 +35,8 @@ public class CentralStructEventBusTests
     [InlineData(false, false)]
     public async Task Test_Subscribe_Background(bool provider, bool asyncProvider)
     {
-        var handler = new Mock<IEventHandler<IFoo>>();
-        var asyncHandler = new Mock<IAsyncEventHandler<IFoo>>();
+        var handler = new Mock<IBusEventHandler<IFoo>>();
+        var asyncHandler = new Mock<IAsyncBusEventHandler<IFoo>>();
 
         var invocations = 0;
         var asyncInvocations = 0;
@@ -107,8 +107,8 @@ public class CentralStructEventBusTests
     [InlineData(false, false)]
     public async Task Test_Subscribe_Foreground(bool provider, bool asyncProvider)
     {
-        var handler = new Mock<IEventHandler<IFoo>>();
-        var asyncHandler = new Mock<IAsyncEventHandler<IFoo>>();
+        var handler = new Mock<IBusEventHandler<IFoo>>();
+        var asyncHandler = new Mock<IAsyncBusEventHandler<IFoo>>();
 
         var invocations = 0;
         var asyncInvocations = 0;

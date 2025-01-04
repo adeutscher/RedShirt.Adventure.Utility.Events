@@ -24,7 +24,7 @@ public class InlineStructEventBus<TBase>(IServiceProvider serviceProvider, IEven
         {
             #region Handle subscription
 
-            var handlerType = typeof(IEventHandler<>).MakeGenericType(subscription.SubjectType);
+            var handlerType = typeof(IBusEventHandler<>).MakeGenericType(subscription.SubjectType);
 
             if (subscription.Callback is not null)
             {
@@ -53,7 +53,7 @@ public class InlineStructEventBus<TBase>(IServiceProvider serviceProvider, IEven
 
             // The generic type we select doesn't matter.
             // Just wanted to avoid hardcoding an "OnEvent" string that an IDE rename might not pick up on.
-            var method = handler.GetType().GetMethod(nameof(IEventHandler<ISubscribable<TBase>>.OnEvent),
+            var method = handler.GetType().GetMethod(nameof(IBusEventHandler<ISubscribable<TBase>>.OnEvent),
                 [subscription.SubjectType]);
             try
             {

@@ -99,7 +99,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IAsyncEventHandler<FooInheritor>>();
+        var handler = new Mock<IAsyncBusEventHandler<FooInheritor>>();
 
         var @event = new FooInheritor
         {
@@ -139,8 +139,8 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IAsyncEventHandler<FooInheritor>>();
-        provider.Setup(p => p.GetService(typeof(IAsyncEventHandler<FooInheritor>)))
+        var handler = new Mock<IAsyncBusEventHandler<FooInheritor>>();
+        provider.Setup(p => p.GetService(typeof(IAsyncBusEventHandler<FooInheritor>)))
             .Returns(handler.Object);
 
         var @event = new FooInheritor
@@ -181,7 +181,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        provider.Setup(p => p.GetService(typeof(IAsyncEventHandler<FooInheritor>)))
+        provider.Setup(p => p.GetService(typeof(IAsyncBusEventHandler<FooInheritor>)))
             .Returns(null!);
 
         var @event = new FooInheritor
@@ -211,8 +211,8 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IAsyncEventHandler<IFoo>>();
-        provider.Setup(p => p.GetService(typeof(IAsyncEventHandler<IFoo>)))
+        var handler = new Mock<IAsyncBusEventHandler<IFoo>>();
+        provider.Setup(p => p.GetService(typeof(IAsyncBusEventHandler<IFoo>)))
             .Returns(handler.Object);
 
         var @event = new FooInheritor
@@ -252,7 +252,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        provider.Setup(p => p.GetService(typeof(IAsyncEventHandler<IFoo>)))
+        provider.Setup(p => p.GetService(typeof(IAsyncBusEventHandler<IFoo>)))
             .Returns(null!);
 
         var @event = new FooInheritor
@@ -282,7 +282,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IAsyncEventHandler<IFoo>>();
+        var handler = new Mock<IAsyncBusEventHandler<IFoo>>();
 
         var @event = new FooInheritor
         {
@@ -403,7 +403,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IEventHandler<FooInheritor>>();
+        var handler = new Mock<IBusEventHandler<FooInheritor>>();
 
         var @event = new FooInheritor
         {
@@ -439,8 +439,8 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IEventHandler<FooInheritor>>();
-        provider.Setup(p => p.GetService(typeof(IEventHandler<FooInheritor>)))
+        var handler = new Mock<IBusEventHandler<FooInheritor>>();
+        provider.Setup(p => p.GetService(typeof(IBusEventHandler<FooInheritor>)))
             .Returns(handler.Object);
 
         var @event = new FooInheritor
@@ -477,7 +477,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        provider.Setup(p => p.GetService(typeof(IEventHandler<FooInheritor>)))
+        provider.Setup(p => p.GetService(typeof(IBusEventHandler<FooInheritor>)))
             .Returns(null!);
 
         var @event = new FooInheritor
@@ -507,8 +507,8 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IEventHandler<IFoo>>();
-        provider.Setup(p => p.GetService(typeof(IEventHandler<IFoo>)))
+        var handler = new Mock<IBusEventHandler<IFoo>>();
+        provider.Setup(p => p.GetService(typeof(IBusEventHandler<IFoo>)))
             .Returns(handler.Object);
 
         var @event = new FooInheritor
@@ -546,7 +546,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        provider.Setup(p => p.GetService(typeof(IEventHandler<IFoo>)))
+        provider.Setup(p => p.GetService(typeof(IBusEventHandler<IFoo>)))
             .Returns(null!);
 
         var @event = new FooInheritor
@@ -576,7 +576,7 @@ public class AsyncInlineClassEventBusTests
         var provider = new Mock<IServiceProvider>(MockBehavior.Strict);
         var bus = new AsyncInlineClassEventBus<IFoo>(provider.Object, new NullEventBusHandler());
 
-        var handler = new Mock<IEventHandler<IFoo>>();
+        var handler = new Mock<IBusEventHandler<IFoo>>();
 
         var @event = new FooInheritor
         {

@@ -29,8 +29,8 @@ public class DeferredStructInlineEventBusTests
     [InlineData(false, false)]
     public async Task Test_Subscribe(bool provider, bool asyncProvider)
     {
-        var handler = new Mock<IEventHandler<IFoo>>();
-        var asyncHandler = new Mock<IAsyncEventHandler<IFoo>>();
+        var handler = new Mock<IBusEventHandler<IFoo>>();
+        var asyncHandler = new Mock<IAsyncBusEventHandler<IFoo>>();
 
         var invocations = 0;
         var asyncInvocations = 0;
