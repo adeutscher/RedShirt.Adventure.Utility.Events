@@ -4,4 +4,4 @@ variables:
   - name: VersionMinor
     value: 0
   - name: VersionPatch
-    value: 0
+    value: 1

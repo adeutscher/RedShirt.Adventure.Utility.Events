@@ -200,7 +200,6 @@ public abstract class BaseAsyncSubscribable<TBase> : IBranchSubscribable<TBase>
         public ProviderHandlerType ProviderType { get; set; }
     }
 
-    [Flags]
     protected internal enum ProviderHandlerType : byte
     {
         None,
