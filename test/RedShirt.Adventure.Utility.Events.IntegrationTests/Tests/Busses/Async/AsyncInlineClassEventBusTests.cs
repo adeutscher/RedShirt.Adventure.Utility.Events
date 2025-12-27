@@ -30,19 +30,19 @@ public class AsyncInlineClassEventBusTests
         });
 
         Assert.Equal(0, invocations);
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         Assert.Equal(0, invocations);
         var subscription = bus.Subscribe(callback);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(i, invocations);
         }
 
         Assert.True(subscription.Unsubscribe());
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(value, invocations);
         }
 
@@ -72,19 +72,19 @@ public class AsyncInlineClassEventBusTests
         });
 
         Assert.Equal(0, invocations);
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         Assert.Equal(0, invocations);
         var subscription = bus.Subscribe(callback);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(i, invocations);
         }
 
         Assert.True(subscription.Unsubscribe());
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(value, invocations);
         }
 
@@ -106,11 +106,11 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         var subscription = bus.Subscribe(handler.Object);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(i));
             handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -121,7 +121,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(value));
             handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -148,11 +148,11 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         var subscription = bus.SubscribeAsyncHandlerFromProvider<FooInheritor, IFoo>();
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(i));
             handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -164,7 +164,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(value));
             handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -189,15 +189,15 @@ public class AsyncInlineClassEventBusTests
             A = 1
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeAsyncHandlerFromProvider<FooInheritor, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event, TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.False(subscription.Unsubscribe());
@@ -220,12 +220,12 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeAsyncHandlerFromProvider<IFoo, IFoo>();
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<IFoo>(), It.IsAny<CancellationToken>()), Times.Exactly(i));
             handler.Verify(a => a.OnEventAsync(It.Is<IFoo>(f => f.A == value), It.IsAny<CancellationToken>()),
                 Times.Exactly(i));
@@ -236,7 +236,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<IFoo>(), It.IsAny<CancellationToken>()), Times.Exactly(value));
             handler.Verify(a => a.OnEventAsync(It.Is<IFoo>(f => f.A == value), It.IsAny<CancellationToken>()),
                 Times.Exactly(value));
@@ -260,15 +260,15 @@ public class AsyncInlineClassEventBusTests
             A = 1
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeAsyncHandlerFromProvider<IFoo, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event, TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.False(subscription.Unsubscribe());
@@ -289,12 +289,12 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.Subscribe(handler.Object);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<IFoo>(), It.IsAny<CancellationToken>()), Times.Exactly(i));
             handler.Verify(a => a.OnEventAsync(It.Is<IFoo>(f => f.A == value), It.IsAny<CancellationToken>()),
                 Times.Exactly(i));
@@ -304,7 +304,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEventAsync(It.IsAny<IFoo>(), It.IsAny<CancellationToken>()), Times.Exactly(value));
             handler.Verify(a => a.OnEventAsync(It.Is<IFoo>(f => f.A == value), It.IsAny<CancellationToken>()),
                 Times.Exactly(value));
@@ -335,19 +335,19 @@ public class AsyncInlineClassEventBusTests
         });
 
         Assert.Equal(0, invocations);
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         Assert.Equal(0, invocations);
         var subscription = bus.Subscribe(callback);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(i, invocations);
         }
 
         Assert.True(subscription.Unsubscribe());
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(value, invocations);
         }
 
@@ -376,19 +376,19 @@ public class AsyncInlineClassEventBusTests
         });
 
         Assert.Equal(0, invocations);
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         Assert.Equal(0, invocations);
         var subscription = bus.Subscribe(callback);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(i, invocations);
         }
 
         Assert.True(subscription.Unsubscribe());
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             Assert.Equal(value, invocations);
         }
 
@@ -410,11 +410,11 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         var subscription = bus.Subscribe(handler.Object);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(i));
             handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(i));
         }
@@ -423,7 +423,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(value));
             handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(value));
         }
@@ -448,11 +448,11 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         var subscription = bus.SubscribeHandlerFromProvider<FooInheritor, IFoo>();
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(i));
             handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(i));
             provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(i));
@@ -462,7 +462,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(value));
             handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(value));
             provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(value));
@@ -485,15 +485,15 @@ public class AsyncInlineClassEventBusTests
             A = 1
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeHandlerFromProvider<FooInheritor, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event, TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.False(subscription.Unsubscribe());
@@ -516,12 +516,12 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeHandlerFromProvider<IFoo, IFoo>();
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<IFoo>()), Times.Exactly(i));
             handler.Verify(a => a.OnEvent(It.Is<IFoo>(f => f.A == value)), Times.Exactly(i));
             provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(i));
@@ -531,7 +531,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<IFoo>()), Times.Exactly(value));
             handler.Verify(a => a.OnEvent(It.Is<IFoo>(f => f.A == value)), Times.Exactly(value));
             provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(value));
@@ -554,15 +554,15 @@ public class AsyncInlineClassEventBusTests
             A = 1
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
 
         var subscription = bus.SubscribeHandlerFromProvider<IFoo, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.PublishAsync(@event, TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.False(subscription.Unsubscribe());
@@ -583,11 +583,11 @@ public class AsyncInlineClassEventBusTests
             A = value
         };
 
-        await bus.PublishAsync(@event);
+        await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
         var subscription = bus.Subscribe(handler.Object);
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<IFoo>()), Times.Exactly(i));
             handler.Verify(a => a.OnEvent(It.Is<IFoo>(f => f.A == value)), Times.Exactly(i));
         }
@@ -596,7 +596,7 @@ public class AsyncInlineClassEventBusTests
 
         for (var i = 1; i <= value; i++)
         {
-            await bus.PublishAsync(@event);
+            await bus.PublishAsync(@event, TestContext.Current.CancellationToken);
             handler.Verify(a => a.OnEvent(It.IsAny<IFoo>()), Times.Exactly(value));
             handler.Verify(a => a.OnEvent(It.Is<IFoo>(f => f.A == value)), Times.Exactly(value));
         }

@@ -37,7 +37,7 @@ public class AsyncDeferredEventRepositoryTests
         }
 
         Assert.Equal((uint) 0, invocations);
-        await bus.RunUntilEmptyAsync();
+        await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken);
         Assert.Equal(value, invocations);
 
         Assert.True(subscription.Unsubscribe());
@@ -49,7 +49,7 @@ public class AsyncDeferredEventRepositoryTests
         }
 
         Assert.Equal(value, invocations);
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(value, invocations);
 
         Assert.False(subscription.Unsubscribe());
@@ -85,7 +85,7 @@ public class AsyncDeferredEventRepositoryTests
         }
 
         Assert.Equal((uint) 0, invocations);
-        await bus.RunUntilEmptyAsync();
+        await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken);
         Assert.Equal(value, invocations);
 
         Assert.True(subscription.Unsubscribe());
@@ -97,7 +97,7 @@ public class AsyncDeferredEventRepositoryTests
         }
 
         Assert.Equal(value, invocations);
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(value, invocations);
 
         Assert.False(subscription.Unsubscribe());
@@ -126,7 +126,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == intValue), It.IsAny<CancellationToken>()),
@@ -139,7 +139,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == intValue), It.IsAny<CancellationToken>()),
@@ -174,7 +174,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -188,7 +188,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -197,7 +197,7 @@ public class AsyncDeferredEventRepositoryTests
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -222,7 +222,7 @@ public class AsyncDeferredEventRepositoryTests
         bus.Enqueue(@event);
 
         var subscription = bus.SubscribeAsyncHandlerFromProvider<FooInheritor, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
@@ -259,7 +259,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -273,7 +273,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -282,7 +282,7 @@ public class AsyncDeferredEventRepositoryTests
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -307,7 +307,7 @@ public class AsyncDeferredEventRepositoryTests
         bus.Enqueue(@event);
 
         var subscription = bus.SubscribeAsyncHandlerFromProvider<IFoo, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
@@ -342,7 +342,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -356,7 +356,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -365,7 +365,7 @@ public class AsyncDeferredEventRepositoryTests
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEventAsync(It.IsAny<FooInheritor>(), It.IsAny<CancellationToken>()),
             Times.Exactly(intValue));
         handler.Verify(a => a.OnEventAsync(It.Is<FooInheritor>(f => f.A == value), It.IsAny<CancellationToken>()),
@@ -403,7 +403,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(intValue, invocations);
 
         Assert.True(subscription.Unsubscribe());
@@ -412,7 +412,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(intValue, invocations);
 
         Assert.False(subscription.Unsubscribe());
@@ -452,7 +452,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(intValue, invocations);
 
         Assert.True(subscription.Unsubscribe());
@@ -461,7 +461,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         Assert.Equal(intValue, invocations);
 
         Assert.False(subscription.Unsubscribe());
@@ -489,7 +489,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
 
@@ -500,13 +500,13 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
     }
@@ -536,7 +536,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
@@ -548,14 +548,14 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
@@ -578,7 +578,7 @@ public class AsyncDeferredEventRepositoryTests
         bus.Enqueue(@event);
 
         var subscription = bus.SubscribeHandlerFromProvider<FooInheritor, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
@@ -614,7 +614,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
@@ -626,14 +626,14 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(intValue));
@@ -655,7 +655,7 @@ public class AsyncDeferredEventRepositoryTests
 
         bus.Enqueue(@event);
         var subscription = bus.SubscribeHandlerFromProvider<IFoo, IFoo>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         provider.Verify(p => p.GetService(It.IsAny<Type>()), Times.Exactly(1));
 
         Assert.True(subscription.Unsubscribe());
@@ -688,7 +688,7 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
 
@@ -699,13 +699,13 @@ public class AsyncDeferredEventRepositoryTests
             bus.Enqueue(@event);
         }
 
-        Assert.Equal(value, await bus.RunUntilEmptyAsync());
+        Assert.Equal(value, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
 
         Assert.False(subscription.Unsubscribe());
 
-        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync());
+        Assert.Equal((uint) 0, await bus.RunUntilEmptyAsync(TestContext.Current.CancellationToken));
         handler.Verify(a => a.OnEvent(It.IsAny<FooInheritor>()), Times.Exactly(intValue));
         handler.Verify(a => a.OnEvent(It.Is<FooInheritor>(f => f.A == value)), Times.Exactly(intValue));
     }

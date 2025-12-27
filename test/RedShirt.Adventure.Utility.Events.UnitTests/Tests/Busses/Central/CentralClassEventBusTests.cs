@@ -104,7 +104,7 @@ public class CentralClassEventBusTests
 
         // Coverage afterthought
         request.Callback(null!);
-        await request.AsyncCallback(null!, default);
+        await request.AsyncCallback(null!, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, invocations);
         Assert.Equal(1, asyncInvocations);
@@ -168,7 +168,7 @@ public class CentralClassEventBusTests
 
         // Coverage afterthought
         request.Callback(null!);
-        await request.AsyncCallback(null!, default);
+        await request.AsyncCallback(null!, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, invocations);
         Assert.Equal(1, asyncInvocations);
