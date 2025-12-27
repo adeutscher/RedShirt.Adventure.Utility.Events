@@ -17,7 +17,4 @@
         <Description>RedShirt.Adventure.Utility.Events Library</Description>
         <IsPackable>true</IsPackable>
     </PropertyGroup>
-    <ItemGroup>
-        <PackageReference Include="RedShirt.Adventure.Utility.Events.Abstractions" Version="3.1.0"/>
-    </ItemGroup>
 </Project>
